@@ -53,6 +53,12 @@ class Config:
     dismount_mountain_mult: float = 1.0  # [개념] 하차 보병 산지 추가 배수 (민감도 분석)
     breakpoint: float = 0.3              # [근거] C-WAM: 남은 전투력 30% 미만이면 제거
 
+    # ---------------- adjudication at time out ----------------
+    adjudication_margin: float = 0.05    # [concept] if neither side wins by the deadline, the side
+                                         #   with the larger remaining power fraction wins; a gap
+                                         #   below this margin means both sides lose (wargame
+                                         #   practice: adjudicate by loss exchange)
+
     # ---------------- 교리 (예규) ----------------
     doctrine: bool = True                # 지휘·지원 말(여단·대대본부, 통신, 지원 중대)은 예규대로
                                          #   움직이고 신경망은 기동부대만 지휘 (warsim/doctrine.py)

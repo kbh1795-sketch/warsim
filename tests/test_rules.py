@@ -423,13 +423,24 @@ def test_minefield_stops_and_damages():
     assert sum(x[0] for x in a.repairs) == pytest.approx(lost * (1 - g.cfg.dmg_destroyed))
 
 
-def test_timeout_is_a_loss_for_both():
-    """기한 안에 아무도 목표를 달성하지 못하면 양쪽 모두 패배."""
+def test_timeout_close_power_is_a_loss_for_both():
+    """Deadline reached with nearly equal remaining power: both sides lose."""
     g = flat_game(max_turns=3)
     for _ in range(3):
         g.step([], [])
     assert g.done and g.timed_out and g.winner is None
     assert g.result(0) == -1.0 and g.result(1) == -1.0
+
+
+def test_timeout_adjudicated_by_remaining_power():
+    """Deadline reached with a clear power gap: the stronger side wins (zero-sum)."""
+    g = flat_game(max_turns=3)
+    e = first(g, 1, TANK)
+    e.power *= 0.2                     # side 1 has lost clearly more
+    for _ in range(3):
+        g.step([], [])
+    assert g.done and g.adjudicated and not g.timed_out and g.winner == 0
+    assert g.result(0) == 1.0 and g.result(1) == -1.0
 
 
 # ---------------- 교리 (예규) ----------------

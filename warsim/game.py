@@ -76,7 +76,8 @@ class Game:
         self._next_id = 0
         self.done = False
         self.winner = None
-        self.timed_out = False
+        self.timed_out = False      # time out with no clear winner -> both lose
+        self.adjudicated = False    # time out decided by remaining power fraction
         self.defeat_reason = [None, None]
         self.hold = [0, 0]  # hold[s]: 진영 s 가 상대 목표를 점유한 연속 턴 수
         self.history = []
@@ -318,8 +319,22 @@ class Game:
         self.turn += 1
         if not self.done and self.turn >= self.cfg.max_turns:
             self.done = True
-            self.timed_out = True   # 기한 내 목표 달성 실패 -> 양쪽 모두 패배
+            self._adjudicate()
         return self.done, self.winner
+
+    def power_fraction(self, side):
+        """Remaining combat power as a fraction of the side's starting total."""
+        return sum(p.power for p in self.side_pieces(side)) / max(self.start_total[side], 1e-9)
+
+    def _adjudicate(self):
+        """Time ran out with no decisive result: the side with the larger remaining
+        power fraction wins. If the gap is below adjudication_margin, both sides lose."""
+        f0, f1 = self.power_fraction(0), self.power_fraction(1)
+        if abs(f0 - f1) >= self.cfg.adjudication_margin:
+            self.winner = 0 if f0 > f1 else 1
+            self.adjudicated = True
+        else:
+            self.timed_out = True
 
     def result(self, side):
         """끝난 판의 점수: 승 +1, 패 -1. 기한 안에 아무도 못 이기면 양쪽 모두 -1.

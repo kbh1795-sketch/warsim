@@ -36,4 +36,6 @@ def end_reason(game):
         return why[0]
     if max(game.hold) >= game.cfg.objective_hold_turns:
         return "목표 점유"
+    if getattr(game, "adjudicated", False):
+        return "시간 종료 판정승 (남은 전투력)"
     return "시간 종료 (양쪽 모두 패배)"
