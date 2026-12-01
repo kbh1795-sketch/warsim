@@ -18,7 +18,7 @@ from .encode import (HOLD, ATTACK, C_PLANES, DISTS, F_ATK, F_FIRE, F_GLB, F_TOK,
                      N_TYPE)
 
 NEG = -1e9
-HOLD_BIAS = 2.0
+HOLD_BIAS = 0.0   # extra initial logit for HOLD; run4-run5 used 2.0, run6 onward 0.0
 
 
 def _masked_logits(logits, mask):
@@ -55,7 +55,7 @@ class Net(nn.Module):
         self.fire_in = nn.Linear(F_FIRE, d)
         self.fire_out = nn.Sequential(nn.ReLU(), nn.Linear(d, 1))
         self.value = nn.Sequential(nn.Linear(d, d), nn.ReLU(), nn.Linear(d, 1))
-        # 처음엔 '대기'를 더 자주 고르게 시작 (학습하면서 바뀜) [학습 초기값]
+        # optional initial preference for HOLD (training init only, not a game rule)
         with torch.no_grad():
             self.type_head.bias[HOLD] += HOLD_BIAS
 
